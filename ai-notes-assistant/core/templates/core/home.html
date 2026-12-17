@@ -1,25 +1,178 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>MindNest AI</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindNest AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#fff;color:#192328;line-height:1.6;display:flex;flex-direction:column;min-height:100vh}
+.wrap{width:min(1040px,100% - 40px);margin:auto}
+header{border-bottom:1px solid #e8e6e0}
+nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 0}
+.logo{font-weight:700;font-size:18px}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-block;font:600 14px 'Inter',sans-serif;padding:11px 20px;border-radius:8px;border:1px solid #e8e6e0;background:#fff;color:#192328;text-decoration:none;cursor:pointer;transition:background .2s}
+.btn:hover{background:#f9f8f4}
+.primary{background:#e87461;border-color:#e87461;color:#fff}
+.primary:hover{background:#d96350}
+main{flex:1}
+.hero-wrap{position:relative;overflow:hidden}
+.hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
+.hero-wrap .wrap{position:relative;z-index:1}
+.hero{text-align:center;padding:96px 0 72px;animation:fade .6s both}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.15;letter-spacing:-.02em}
+.hero p{font-size:18px;color:#6f787b;margin:18px auto 0;max-width:520px}
+.hero .actions{justify-content:center;margin-top:32px}
+.signed{font-size:14px;color:#6f787b;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-bottom:88px;animation:fade .6s .15s both}
+.feature{padding:28px;border:1px solid #e8e6e0;border-radius:12px;background:#fff;transition:border-color .2s}
+.feature:hover{border-color:#e87461}
+.feature h2{font-size:18px}
+.feature p{color:#6f787b;font-size:15px;margin-top:8px}
+footer{padding:24px 0;text-align:center;font-size:13px;color:#7d8486;background:#f9f8f4}
+:focus-visible{outline:3px solid #e87461;outline-offset:3px}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:56px 0 48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-    <h1>MindNest AI</h1>
-    <p>Upload study materials, create summaries, and revise with quizzes.</p>
 
-    {% if user.is_authenticated %}
-        <p>Signed in as {{ user.email|default:user.username }}.</p>
-        <p><a href="{% url 'dashboard' %}">Open dashboard</a></p>
+<header>
+    <div class="wrap">
+        <nav>
+            <div class="logo">MindNest AI</div>
+            <div class="actions">
+            {% if user.is_authenticated %}
+                <form action="{% url 'account_logout' %}" method="post">
+                    {% csrf_token %}
+                    <button class="btn" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a class="btn" href="{% url 'account_login' %}">Log in</a>
+            {% endif %}
+            </div>
+        </nav>
+    </div>
+</header>
 
-        <form action="{% url 'account_logout' %}" method="post">
-            {% csrf_token %}
-            <button type="submit">Log out</button>
-        </form>
-    {% else %}
-        <p><a href="{% url 'account_login' %}">Log in</a></p>
-        <p><a href="{% url 'account_signup' %}">Create an account</a></p>
-    {% endif %}
+<main>
+    <div class="hero-wrap">
+        <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+        <div class="wrap">
+            <div class="hero">
+                <h1>Study Smarter with AI</h1>
+                <p>Upload study materials, create summaries, and revise with quizzes.</p>
+                <div class="actions">
+                {% if user.is_authenticated %}
+                    <a class="btn primary" href="{% url 'dashboard' %}">Open dashboard</a>
+                {% else %}
+                    <a class="btn primary" href="{% url 'account_signup' %}">Create an account</a>
+                {% endif %}
+                </div>
+                {% if user.is_authenticated %}
+                    <div class="signed">Signed in as {{ user.email|default:user.username }}.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div class="grid">
+            <div class="feature"><h2>Upload</h2><p>Keep your study materials in one place.</p></div>
+            <div class="feature"><h2>Summarise</h2><p>Turn long materials into short, clear notes.</p></div>
+            <div class="feature"><h2>Revise</h2><p>Check your understanding with quizzes.</p></div>
+        </div>
+    </div>
+</main>
+
+<footer>© 2026 MindNest AI</footer>
+
+<script>
+(function () {
+    var canvas = document.getElementById('heroCanvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W = 0, H = 0, nodes = [], mouse = { x: -999, y: -999 };
+    var LINK = 140, MOUSE_LINK = 180, raf = null;
+
+    function resize() {
+        var r = canvas.getBoundingClientRect();
+        var dpr = window.devicePixelRatio || 1;
+        W = r.width; H = r.height;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var count = Math.max(24, Math.min(70, Math.round(W * H / 14000)));
+        nodes = [];
+        for (var i = 0; i < count; i++) {
+            nodes.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: (Math.random() - 0.5) * 0.45,
+                hi: i % 6 === 0
+            });
+        }
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < nodes.length; i++) {
+            var a = nodes[i];
+            if (!reduce) {
+                a.x += a.vx; a.y += a.vy;
+                if (a.x < 0 || a.x > W) a.vx *= -1;
+                if (a.y < 0 || a.y > H) a.vy *= -1;
+            }
+            for (var j = i + 1; j < nodes.length; j++) {
+                var b = nodes[j];
+                var d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (d < LINK) {
+                    ctx.strokeStyle = 'rgba(232,116,97,' + (0.55 * (1 - d / LINK)) + ')';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                }
+            }
+            var md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+            if (md < MOUSE_LINK) {
+                ctx.strokeStyle = 'rgba(232,116,97,' + (0.85 * (1 - md / MOUSE_LINK)) + ')';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+            }
+            ctx.fillStyle = a.hi ? '#e87461' : '#7d898e';
+            ctx.beginPath(); ctx.arc(a.x, a.y, a.hi ? 3.5 : 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        if (!reduce) raf = requestAnimationFrame(draw);
+    }
+
+    var hero = canvas.parentElement;
+    hero.addEventListener('mousemove', function (e) {
+        var r = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - r.left;
+        mouse.y = e.clientY - r.top;
+    });
+    hero.addEventListener('mouseleave', function () { mouse.x = mouse.y = -999; });
+
+    document.addEventListener('visibilitychange', function () {
+        if (reduce) return;
+        if (document.hidden) { cancelAnimationFrame(raf); }
+        else { raf = requestAnimationFrame(draw); }
+    });
+
+    var t;
+    window.addEventListener('resize', function () {
+        clearTimeout(t);
+        t = setTimeout(function () { resize(); if (reduce) draw(); }, 150);
+    });
+
+    resize();
+    draw();
+})();
+</script>
+
 </body>
 </html>
