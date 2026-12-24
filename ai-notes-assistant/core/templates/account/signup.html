@@ -1,21 +1,496 @@
-<!doctype html>
+{% load static %}
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Create account | MindNest AI</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | MindNest AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #ffffff;
+            color: #192328;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* LEFT PANEL */
+        .sidebar {
+            width: 39%;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            background: #192328;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 120px 64px;
+        }
+
+        .logo {
+            position: absolute;
+            top: 68px;
+            left: 64px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo svg {
+            width: 34px;
+            height: 34px;
+            color: #e87461;
+        }
+
+        .logo h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 2.8vw, 40px);
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            max-width: 440px;
+            font-size: 16px;
+            line-height: 1.2;
+            color: #8f9a9f;
+        }
+
+        /* RIGHT SIDE */
+        .main-content {
+            flex: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .heading h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            font-size: 16px;
+            color: #7d8486;
+            margin-bottom: 32px;
+        }
+
+        /* DJANGO FORM FIELDS */
+        form p {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        form label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        form input:not([type="checkbox"]):not([type="hidden"]) {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            border: 1px solid #e8e6e0;
+            border-radius: 8px;
+            background: #f9f8f4;
+            font-family: inherit;
+            font-size: 14px;
+            color: #192328;
+            outline: none;
+        }
+
+        form input::placeholder {
+            color: #a3a5a3;
+        }
+
+        form input:not([type="checkbox"]):focus {
+            border-color: #e87461;
+            box-shadow: 0 0 0 3px rgba(232, 116, 97, 0.15);
+        }
+
+        form input#id_password1,
+        form input#id_password2 {
+            padding-right: 48px;
+        }
+
+        form > ul.errorlist.nonfield {
+            display: none;
+        }
+
+        form .helptext {
+            display: block;
+            margin-top: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #7d8486;
+        }
+
+        form .helptext ul {
+            padding-left: 18px;
+        }
+
+        form ul.errorlist {
+            color: #c0473a;
+            font-size: 13px;
+            margin: 8px 0;
+            padding-left: 18px;
+        }
+
+        .error-message {
+            background: #fff0ed;
+            color: #bd5549;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .error-message ul.errorlist {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* PASSWORD EYE BUTTON */
+        .toggle-password {
+            position: absolute;
+            right: 8px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            color: #4d575b;
+            cursor: pointer;
+        }
+
+        /* BUTTONS */
+        .register-btn,
+        .google-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 48px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .register-btn {
+            border: none;
+            background: #e87461;
+            color: #ffffff;
+        }
+
+        .register-btn:hover {
+            background: #d96350;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 20px 0;
+            font-size: 13px;
+            color: #a3a5a3;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e8e6e0;
+        }
+
+        .google-btn {
+            border: 1px solid #e8e6e0;
+            background: #ffffff;
+            color: #192328;
+        }
+
+        .google-btn:hover {
+            background: #f9f8f4;
+        }
+
+        .signup-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #7d8486;
+        }
+
+        .signup-text a {
+            margin-left: 4px;
+            color: #192328;
+            font-weight: 600;
+        }
+
+        /* ORBIT ANIMATION (left panel) */
+        .orbit-scene {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .orbit {
+            position: relative;
+            width: 0;
+            height: 0;
+        }
+
+        .orbit-ring {
+            position: absolute;
+            left: -55px;
+            top: -55px;
+            width: 110px;
+            height: 110px;
+            border: 1px solid #e87461;
+            border-radius: 50%;
+            opacity: 0;
+            animation: orbit-pulse 3.6s infinite;
+        }
+
+        .orbit-ring:nth-child(2) { animation-delay: 1.2s; }
+        .orbit-ring:nth-child(3) { animation-delay: 2.4s; }
+
+        .orbit-core {
+            position: absolute;
+            left: -45px;
+            top: -45px;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: #22313a;
+            border: 1px solid #e87461;
+            color: #e87461;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .orbit-core svg {
+            width: 46px;
+            height: 46px;
+        }
+
+        .orbit-spin {
+            position: absolute;
+            left: 0;
+            top: 0;
+            animation: orbit-rotate 14s linear infinite;
+        }
+
+        .orbit-item {
+            position: absolute;
+            width: 52px;
+            height: 52px;
+            margin: -26px;
+            border-radius: 50%;
+            background: #22313a;
+            border: 1px solid #33454f;
+            color: #cfd8dc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: orbit-rotate 14s linear infinite reverse;
+        }
+
+        .orbit-item svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        @keyframes orbit-rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes orbit-pulse {
+            0%   { transform: scale(0.6); opacity: 0.7; }
+            100% { transform: scale(2.6); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orbit-ring, .orbit-spin, .orbit-item { animation: none; }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 850px) {
+            .sidebar {
+                display: none;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Create your account</h1>
 
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Register</button>
-    </form>
+    <!-- LEFT PANEL -->
+    <aside class="sidebar">
 
-    <p>
-        Already registered?
-        <a href="{% url 'account_login' %}">Log in</a>
-    </p>
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+                <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+                <path d="M12 5v13M9 12h6"/>
+            </svg>
+            <h2>MindNest AI</h2>
+        </div>
+
+        <div class="orbit-scene" aria-hidden="true">
+            <div class="orbit">
+                <div class="orbit-ring"></div>
+                <div class="orbit-ring"></div>
+                <div class="orbit-ring"></div>
+
+                <div class="orbit-spin">
+                    <!-- summaries -->
+                    <div class="orbit-item" style="left:0; top:-130px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <path d="M14 2v6h6M8 13h8M8 17h8"/>
+                        </svg>
+                    </div>
+                    <!-- quizzes -->
+                    <div class="orbit-item" style="left:113px; top:65px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>
+                        </svg>
+                    </div>
+                    <!-- flashcards -->
+                    <div class="orbit-item" style="left:-113px; top:65px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 2 10 5-10 5L2 7z"/>
+                            <path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- center brain logo -->
+                <div class="orbit-core">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+                        <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+                        <path d="M12 5v13M9 12h6"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="login-card">
+
+            <div class="heading">
+                <h1>Create Account</h1>
+                <p>Sign up to start studying smarter.</p>
+            </div>
+
+            <form method="POST" action="">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="error-message">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {{ form.as_p }}
+
+                {% if redirect_field_value %}
+                    <input
+                        type="hidden"
+                        name="{{ redirect_field_name }}"
+                        value="{{ redirect_field_value }}"
+                    >
+                {% endif %}
+
+                <button type="submit" class="register-btn">
+                    Create Account
+                </button>
+
+            </form>
+
+            <div class="divider">Or</div>
+
+            <!-- Design only for now: replace # with your Google login URL -->
+            <a href="#" class="google-btn">Continue with Google</a>
+
+            <div class="signup-text">
+                Already have an account?
+                <a href="{% url 'account_login' %}">Log in</a>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Visual only: placeholders and password eye icon -->
+    <script>
+        const placeholders = {
+            id_email: 'you@example.com',
+            id_username: 'Choose a username',
+            id_password1: 'Create a password',
+            id_password2: 'Re-enter your password'
+        };
+
+        Object.entries(placeholders).forEach(([id, text]) => {
+            const input = document.getElementById(id);
+            if (!input) return;
+            input.placeholder = text;
+            if (input.type !== 'password') return;
+
+            const eye = document.createElement('button');
+            eye.type = 'button';
+            eye.className = 'toggle-password';
+            eye.setAttribute('aria-label', 'Show password');
+            eye.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+            input.after(eye);
+            eye.style.top = (input.offsetTop + 6) + 'px';
+
+            eye.addEventListener('click', () => {
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            });
+        });
+    </script>
+
 </body>
 </html>
