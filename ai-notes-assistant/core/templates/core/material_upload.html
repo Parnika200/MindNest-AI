@@ -1,11 +1,377 @@
 {% include "shared/navbar.html" %}
-<h1>Upload Study Material</h1>
 
-<p><a href="{% url 'material_list' %}">My Notes</a></p>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
 
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <p>Supported files: PDF, DOCX, TXT (max 50 MB)</p>
-    <button type="submit">Upload</button>
-</form>
+    :root {
+        --coral: #e8735f;
+        --coral-dark: #d65f4b;
+        --page-bg: #f6f4f1;
+        --card-bg: #ffffff;
+        --ink: #1f2b30;
+        --muted: #6f7a7e;
+        --line: #ece7e1;
+        --mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: var(--page-bg);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------------- ANIMATIONS ---------------- */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatIcon {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-5px); }
+    }
+
+    /* ---------------- PAGE ---------------- */
+    .upload-page {
+        padding: 40px 48px 60px;
+        max-width: 960px;
+    }
+
+    .upload-page::before {
+        content: "YOUR SPACE   /   UPLOAD";
+        display: block;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        color: var(--muted);
+        margin-bottom: 40px;
+        white-space: pre;
+        animation: fadeUp .5s ease both;
+    }
+
+    .upload-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+        animation: fadeUp .55s ease .05s both;
+    }
+
+    .upload-head h1 {
+        margin: 0 0 10px;
+        font-size: clamp(28px, 3.4vw, 42px);
+        line-height: 1.05;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        color: var(--ink);
+    }
+
+    .upload-head p {
+        margin: 0;
+        font-size: 16px;
+        color: var(--muted);
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-decoration: none;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 22px 14px 18px;
+        box-shadow: 0 1px 2px rgba(31, 43, 48, 0.03);
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease;
+    }
+
+    .back-link::before {
+        content: "\25A4";
+        font-size: 14px;
+        color: var(--coral);
+    }
+
+    .back-link::after {
+        content: "\2192";
+        transition: transform .2s ease;
+    }
+
+    .back-link:hover {
+        transform: translateY(-2px);
+        border-color: var(--coral);
+        color: var(--coral);
+        box-shadow: 0 12px 28px rgba(31, 43, 48, 0.08);
+    }
+
+    .back-link:hover::after { transform: translateX(4px); }
+
+    /* ---------------- CARD ---------------- */
+    .upload-card {
+        position: relative;
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 34px 36px 36px;
+        box-shadow: 0 1px 2px rgba(31, 43, 48, 0.03), 0 8px 24px rgba(31, 43, 48, 0.03);
+        animation: fadeUp .6s ease .15s both;
+        overflow: hidden;
+    }
+
+    .upload-card::before {
+        content: "\2191";
+        position: absolute;
+        top: 26px;
+        right: 28px;
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: #fdeeed;
+        color: var(--coral);
+        font-size: 22px;
+        font-weight: 700;
+        animation: floatIcon 3s ease-in-out infinite;
+    }
+
+    .upload-card h2 {
+        margin: 0 0 6px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+    }
+
+    .card-subtitle {
+        margin: 0 0 26px;
+        font-size: 15px;
+        color: var(--muted);
+        padding-right: 70px;
+    }
+
+    /* ---------------- FORM ---------------- */
+    .upload-form p {
+        margin: 0 0 22px;
+    }
+
+    .upload-form label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+    }
+
+    .upload-form input[type="text"],
+    .upload-form input[type="email"],
+    .upload-form input[type="number"],
+    .upload-form select,
+    .upload-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font: inherit;
+        font-size: 15px;
+        color: var(--ink);
+        background: #faf8f5;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 16px;
+        outline: none;
+        transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .upload-form input[type="text"]:focus,
+    .upload-form input[type="email"]:focus,
+    .upload-form input[type="number"]:focus,
+    .upload-form select:focus,
+    .upload-form textarea:focus {
+        background: #ffffff;
+        border-color: var(--coral);
+        box-shadow: 0 0 0 4px rgba(232, 115, 95, 0.15);
+    }
+
+    /* File drop area */
+    .upload-form input[type="file"] {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        font: inherit;
+        font-size: 14.5px;
+        color: var(--muted);
+        background: #faf8f5;
+        border: 1.5px dashed #ddd6cd;
+        border-radius: 16px;
+        padding: 34px 20px;
+        cursor: pointer;
+        text-align: center;
+        transition: border-color .25s ease, background .25s ease, transform .25s ease, box-shadow .25s ease;
+    }
+
+    .upload-form input[type="file"]:hover,
+    .upload-form input[type="file"]:focus {
+        border-color: var(--coral);
+        background: #fff8f6;
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px rgba(232, 115, 95, 0.1);
+        outline: none;
+    }
+
+    .upload-form input[type="file"]::file-selector-button {
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        color: #ffffff;
+        background: #1f2c32;
+        border: 0;
+        border-radius: 11px;
+        padding: 10px 18px;
+        margin-right: 16px;
+        cursor: pointer;
+        transition: background .2s ease;
+    }
+
+    .upload-form input[type="file"]:hover::file-selector-button {
+        background: var(--coral);
+    }
+
+    /* Django help text and errors */
+    .upload-form .helptext {
+        display: block;
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    .upload-form .errorlist {
+        list-style: none;
+        margin: 0 0 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: #b4402e;
+        background: #fdeeed;
+        border-radius: 10px;
+        border-left: 3px solid var(--coral);
+    }
+
+    /* Supported files note */
+    .upload-form .upload-hint {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        background: #f6f4f1;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin: 4px 0 26px;
+    }
+
+    .upload-form .upload-hint::before {
+        content: "\2726";
+        color: var(--coral);
+        font-size: 13px;
+    }
+
+    /* Submit button */
+    .upload-form button[type="submit"] {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        color: #ffffff;
+        background: var(--coral);
+        border: 0;
+        border-radius: 14px;
+        padding: 14px 30px;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(232, 115, 95, 0.3);
+        transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .upload-form button[type="submit"]::before {
+        content: "\2191";
+        font-size: 17px;
+        transition: transform .25s ease;
+    }
+
+    .upload-form button[type="submit"]::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -80%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        transform: skewX(-20deg);
+        transition: left .6s ease;
+    }
+
+    .upload-form button[type="submit"]:hover {
+        background: var(--coral-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(232, 115, 95, 0.38);
+    }
+
+    .upload-form button[type="submit"]:hover::before { transform: translateY(-3px); }
+    .upload-form button[type="submit"]:hover::after  { left: 130%; }
+
+    .upload-form button[type="submit"]:active {
+        transform: translateY(0);
+        box-shadow: 0 6px 14px rgba(232, 115, 95, 0.3);
+    }
+
+    /* ---------------- RESPONSIVE ---------------- */
+    @media (max-width: 860px) {
+        .upload-page { padding: 24px 20px 48px; }
+        .upload-page::before { margin-bottom: 28px; }
+        .upload-card { padding: 26px 22px 28px; }
+        .upload-card::before { display: none; }
+        .card-subtitle { padding-right: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+</style>
+
+<main class="upload-page">
+    <div class="upload-head">
+        <div>
+            <h1>Upload Study Material</h1>
+            <p>Add a file and we'll prepare it for summaries, quizzes and flashcards.</p>
+        </div>
+
+        <a class="back-link" href="{% url 'material_list' %}">My Notes</a>
+    </div>
+
+    <section class="upload-card">
+        <h2>Choose your file</h2>
+        <p class="card-subtitle">Pick a document from your device to get started.</p>
+
+        <form class="upload-form" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <p class="upload-hint">Supported files: PDF, DOCX, TXT (max 50 MB)</p>
+            <button type="submit">Upload</button>
+        </form>
+    </section>
+</main>
