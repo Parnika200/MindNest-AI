@@ -1,85 +1,571 @@
+<style>
+/* =========================================================
+   MindNest AI — My Study Materials page
+   Everything is scoped under .materials-page so no other
+   page is affected. Colours/typography mirror the Upload page.
+   ========================================================= */
+
+/* Page background (only on pages that contain .materials-page) */
+body:has(.materials-page) {
+    background: #f6f4ef;
+}
+
+.materials-page {
+    /* Tokens — if your upload page CSS already defines variables,
+       point these at them so both pages stay in sync. */
+    --mp-page-bg: #f6f4ef;
+    --mp-card-bg: #ffffff;
+    --mp-field-bg: #f7f5f0;
+    --mp-line: #e9e5dc;
+    --mp-ink: #1b2226;
+    --mp-muted: #6b7378;
+    --mp-charcoal: #19262b;
+    --mp-coral: #ee7a66;
+    --mp-coral-dark: #e5654f;
+    --mp-coral-soft: #fdece8;
+    --mp-radius-lg: 24px;
+    --mp-radius-md: 14px;
+    --mp-radius-pill: 999px;
+    --mp-shadow: 0 10px 30px rgba(25, 38, 43, 0.06);
+    --mp-shadow-coral: 0 10px 22px rgba(238, 122, 102, 0.28);
+
+    min-height: 100vh;
+    background: var(--mp-page-bg);
+    color: var(--mp-ink);
+    font-family: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    box-sizing: border-box;
+}
+
+.materials-page *,
+.materials-page *::before,
+.materials-page *::after {
+    box-sizing: border-box;
+}
+
+.materials-page .mp-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 56px 60px 72px;
+}
+
+/* ---------- Breadcrumb + header ---------- */
+.materials-page .mp-breadcrumb {
+    margin: 0 0 34px;
+    color: var(--mp-muted);
+    font-family: "JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.materials-page .mp-breadcrumb span {
+    margin: 0 18px;
+}
+
+.materials-page .mp-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.materials-page .mp-header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--mp-ink);
+}
+
+.materials-page .mp-subtitle {
+    margin: 0;
+    color: var(--mp-muted);
+    font-size: 1.1rem;
+}
+
+.materials-page .mp-header__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+}
+
+/* ---------- Buttons ---------- */
+.materials-page .mp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border: 1px solid transparent;
+    border-radius: var(--mp-radius-pill);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease,
+                color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.materials-page .mp-btn--small {
+    padding: 11px 20px;
+    font-size: 0.95rem;
+}
+
+.materials-page .mp-btn--primary {
+    background: var(--mp-coral);
+    color: #fff;
+    box-shadow: var(--mp-shadow-coral);
+}
+
+.materials-page .mp-btn--primary:hover {
+    background: var(--mp-coral-dark);
+}
+
+.materials-page .mp-btn--ghost {
+    background: var(--mp-card-bg);
+    border-color: var(--mp-line);
+    color: var(--mp-ink);
+}
+
+.materials-page .mp-btn--ghost:hover {
+    border-color: var(--mp-coral);
+    color: var(--mp-coral-dark);
+}
+
+.materials-page .mp-btn--danger {
+    background: var(--mp-card-bg);
+    border-color: var(--mp-line);
+    color: var(--mp-ink);
+}
+
+.materials-page .mp-btn--danger:hover {
+    background: var(--mp-coral-soft);
+    border-color: var(--mp-coral);
+    color: var(--mp-coral-dark);
+}
+
+.materials-page .mp-btn:focus-visible,
+.materials-page .mp-summary-form select:focus-visible,
+.materials-page .mp-preview summary:focus-visible {
+    outline: 3px solid rgba(238, 122, 102, 0.45);
+    outline-offset: 2px;
+}
+
+/* ---------- Messages ---------- */
+.materials-page .mp-messages {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.materials-page .mp-message {
+    margin: 0;
+    padding: 14px 20px;
+    border: 1px solid var(--mp-line);
+    border-left: 4px solid var(--mp-coral);
+    border-radius: var(--mp-radius-md);
+    background: var(--mp-card-bg);
+    color: var(--mp-ink);
+    box-shadow: var(--mp-shadow);
+}
+
+/* ---------- Material cards ---------- */
+.materials-page .mp-list {
+    display: grid;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.materials-page .mp-card {
+    padding: 28px 32px;
+    border: 1px solid var(--mp-line);
+    border-radius: var(--mp-radius-lg);
+    background: var(--mp-card-bg);
+    box-shadow: var(--mp-shadow);
+}
+
+.materials-page .mp-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.materials-page .mp-card__info {
+    min-width: 0;
+}
+
+.materials-page .mp-card__title {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.materials-page .mp-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    color: var(--mp-muted);
+    font-size: 0.95rem;
+}
+
+.materials-page .mp-type {
+    padding: 4px 12px;
+    border: 1px solid var(--mp-line);
+    border-radius: var(--mp-radius-pill);
+    background: var(--mp-field-bg);
+    color: var(--mp-ink);
+    font-family: "JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* ---------- Status ---------- */
+.materials-page .mp-status-wrap {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+}
+
+.materials-page .mp-status-label {
+    color: var(--mp-muted);
+    font-size: 0.95rem;
+}
+
+.materials-page .mp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: var(--mp-radius-pill);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.materials-page .mp-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.materials-page .mp-status--ready {
+    background: var(--mp-charcoal);
+    color: #fff;
+}
+
+.materials-page .mp-status--failed {
+    background: var(--mp-coral-soft);
+    color: var(--mp-coral-dark);
+}
+
+.materials-page .mp-status--processing {
+    border: 1px dashed var(--mp-line);
+    background: var(--mp-field-bg);
+    color: var(--mp-muted);
+}
+
+.materials-page .mp-error {
+    margin: 16px 0 0;
+    padding: 12px 16px;
+    border-radius: var(--mp-radius-md);
+    background: var(--mp-coral-soft);
+    color: var(--mp-coral-dark);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Actions ---------- */
+.materials-page .mp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.materials-page .mp-inline-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+/* ---------- Extracted text preview ---------- */
+.materials-page .mp-preview {
+    margin-top: 22px;
+    border: 1px solid var(--mp-line);
+    border-radius: var(--mp-radius-md);
+    background: var(--mp-field-bg);
+}
+
+.materials-page .mp-preview summary {
+    padding: 14px 18px;
+    border-radius: var(--mp-radius-md);
+    color: var(--mp-ink);
+    font-weight: 600;
+    cursor: pointer;
+    list-style-position: inside;
+}
+
+.materials-page .mp-preview summary::marker {
+    color: var(--mp-coral);
+}
+
+.materials-page .mp-preview[open] summary {
+    border-bottom: 1px dashed var(--mp-line);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.materials-page .mp-preview pre {
+    max-height: 280px;
+    margin: 0;
+    padding: 18px;
+    overflow: auto;
+    color: var(--mp-ink);
+    font-family: "JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ---------- Summary generator ---------- */
+.materials-page .mp-summary-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--mp-line);
+}
+
+.materials-page .mp-summary-form label {
+    color: var(--mp-muted);
+    font-weight: 600;
+}
+
+.materials-page .mp-summary-form select {
+    min-width: 200px;
+    padding: 11px 40px 11px 16px;
+    border: 1px solid var(--mp-line);
+    border-radius: var(--mp-radius-md);
+    background-color: var(--mp-field-bg);
+    color: var(--mp-ink);
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.materials-page .mp-summary-form select:hover {
+    border-color: var(--mp-coral);
+}
+
+/* ---------- Empty state ---------- */
+.materials-page .mp-empty {
+    padding: 48px 32px;
+    border: 1px dashed var(--mp-line);
+    border-radius: var(--mp-radius-lg);
+    background: var(--mp-card-bg);
+    box-shadow: var(--mp-shadow);
+    text-align: center;
+}
+
+.materials-page .mp-empty p {
+    margin: 0;
+    color: var(--mp-muted);
+    font-size: 1.1rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .materials-page .mp-shell {
+        padding: 40px 28px 56px;
+    }
+
+    .materials-page .mp-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 640px) {
+    .materials-page .mp-shell {
+        padding: 28px 16px 40px;
+    }
+
+    .materials-page .mp-breadcrumb {
+        margin-bottom: 22px;
+        letter-spacing: 0.16em;
+    }
+
+    .materials-page .mp-header__links,
+    .materials-page .mp-header__links .mp-btn {
+        width: 100%;
+    }
+
+    .materials-page .mp-card {
+        padding: 22px 18px;
+        border-radius: 20px;
+    }
+
+    .materials-page .mp-card__top {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .materials-page .mp-actions .mp-btn,
+    .materials-page .mp-inline-form {
+        flex: 1 1 0;
+    }
+
+    .materials-page .mp-summary-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .materials-page .mp-summary-form select,
+    .materials-page .mp-summary-form .mp-btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .materials-page .mp-btn {
+        transition: none;
+    }
+}
+
+</style>
+
 {% include "shared/navbar.html" %}
-<h1>My Study Materials</h1>
 
-<p>
-    <a href="{% url 'material_upload' %}">Upload study material</a>
-    |
-    <a href="{% url 'summary_list' %}">View summaries</a>
-</p>
+<main class="materials-page">
+    <div class="mp-shell">
 
-{% if messages %}
-    {% for message in messages %}
-        <p>{{ message }}</p>
-    {% endfor %}
-{% endif %}
+        <p class="mp-breadcrumb">Your space <span>/</span> Materials</p>
 
-{% if materials %}
-    <ul>
-        {% for material in materials %}
-            <li>
-                <strong>{{ material.title }}</strong>
-                ({{ material.file_type }})
-                — {{ material.uploaded_at|date:"d M Y, H:i" }}
+        <header class="mp-header">
+            <div class="mp-header__text">
+                <h1>My Study Materials</h1>
+                <p class="mp-subtitle">Open your notes, preview the text and turn them into summaries.</p>
+            </div>
 
-                <br>
-                Status:
-                {% if material.status == "processed" %}
-                    Ready
-                {% elif material.status == "failed" %}
-                    Failed
-                    {% if material.error_message %}
-                        — {{ material.error_message }}
-                    {% endif %}
-                {% else %}
-                    Processing...
-                {% endif %}
+            <p class="mp-header__links">
+                <a class="mp-btn mp-btn--primary" href="{% url 'material_upload' %}">Upload study material</a>
+                <a class="mp-btn mp-btn--ghost" href="{% url 'summary_list' %}">View summaries</a>
+            </p>
+        </header>
 
-                <br>
-                <a href="{% url 'material_open' material.id %}">Open</a>
+        {% if messages %}
+            <div class="mp-messages">
+                {% for message in messages %}
+                    <p class="mp-message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-                <form
-                    method="post"
-                    action="{% url 'material_delete' material.id %}"
-                    style="display: inline;"
-                >
-                    {% csrf_token %}
-                    <button type="submit">Delete</button>
-                </form>
+        {% if materials %}
+            <ul class="mp-list">
+                {% for material in materials %}
+                    <li class="mp-card">
 
-                {% if material.extracted_text %}
-                    <details>
-                        <summary>Preview extracted text</summary>
-                        <pre>{{ material.extracted_text|truncatechars:1500 }}</pre>
-                    </details>
+                        <div class="mp-card__top">
+                            <div class="mp-card__info">
+                                <strong class="mp-card__title">{{ material.title }}</strong>
+                                <div class="mp-card__meta">
+                                    <span class="mp-type">{{ material.file_type }}</span>
+                                    <span class="mp-date">{{ material.uploaded_at|date:"d M Y, H:i" }}</span>
+                                </div>
+                            </div>
 
-                    <form
-                        method="post"
-                        action="{% url 'summary_generate' material.id %}"
-                    >
-                        {% csrf_token %}
+                            <div class="mp-status-wrap">
+                                <span class="mp-status-label">Status:</span>
+                                {% if material.status == "processed" %}
+                                    <span class="mp-status mp-status--ready">Ready</span>
+                                {% elif material.status == "failed" %}
+                                    <span class="mp-status mp-status--failed">Failed</span>
+                                {% else %}
+                                    <span class="mp-status mp-status--processing">Processing...</span>
+                                {% endif %}
+                            </div>
+                        </div>
 
-                        <label for="summary-type-{{ material.id }}">
-                            Generate:
-                        </label>
+                        {% if material.status == "failed" and material.error_message %}
+                            <p class="mp-error">{{ material.error_message }}</p>
+                        {% endif %}
 
-                        <select
-                            id="summary-type-{{ material.id }}"
-                            name="summary_type"
-                            required
-                        >
-                            {% for value, label in summary_types %}
-                                <option value="{{ value }}">
-                                    {{ label }}
-                                </option>
-                            {% endfor %}
-                        </select>
+                        <div class="mp-actions">
+                            <a class="mp-btn mp-btn--small mp-btn--ghost" href="{% url 'material_open' material.id %}">Open</a>
 
-                        <button type="submit">Create summary</button>
-                    </form>
-                {% endif %}
-            </li>
-        {% endfor %}
-    </ul>
-{% else %}
-    <p>You haven’t uploaded any study materials yet.</p>
-{% endif %}
+                            <form
+                                class="mp-inline-form"
+                                method="post"
+                                action="{% url 'material_delete' material.id %}"
+                            >
+                                {% csrf_token %}
+                                <button class="mp-btn mp-btn--small mp-btn--danger" type="submit">Delete</button>
+                            </form>
+                        </div>
+
+                        {% if material.extracted_text %}
+                            <details class="mp-preview">
+                                <summary>Preview extracted text</summary>
+                                <pre>{{ material.extracted_text|truncatechars:1500 }}</pre>
+                            </details>
+
+                            <form
+                                class="mp-summary-form"
+                                method="post"
+                                action="{% url 'summary_generate' material.id %}"
+                            >
+                                {% csrf_token %}
+
+                                <label for="summary-type-{{ material.id }}">
+                                    Generate:
+                                </label>
+
+                                <select
+                                    id="summary-type-{{ material.id }}"
+                                    name="summary_type"
+                                    required
+                                >
+                                    {% for value, label in summary_types %}
+                                        <option value="{{ value }}">
+                                            {{ label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+
+                                <button class="mp-btn mp-btn--primary mp-btn--small" type="submit">Create summary</button>
+                            </form>
+                        {% endif %}
+
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="mp-empty">
+                <p>You haven’t uploaded any study materials yet.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</main>
