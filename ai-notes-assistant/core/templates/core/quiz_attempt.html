@@ -1,11 +1,163 @@
-<h1>{{ attempt.quiz.title }}</h1>
+<style>
+    * { box-sizing: border-box; }
 
-<p>Topic: {{ attempt.quiz.material.title }}</p>
-<p>Difficulty: {{ attempt.quiz.get_difficulty_display }}</p>
-<p>
-    Time remaining:
-    <strong id="timer"></strong>
-</p>
+    body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 24px;
+        background: #f7f4ef;
+        color: #1f2a2e;
+        font-family: "DM Sans", Arial, sans-serif;
+        line-height: 1.5;
+    }
+
+    /* ---------- Quiz header ---------- */
+    .quiz-header {
+        position: relative;
+        margin-bottom: 28px;
+        padding: 32px 36px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #ffffff 0%, #fff4f1 100%);
+        border: 1px solid #eee9e2;
+        border-radius: 24px;
+        box-shadow: 0 8px 30px rgba(31, 42, 46, 0.05);
+    }
+
+    /* coral accent bar on the left edge */
+    .quiz-header::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 6px;
+        background: #ef735f;
+    }
+
+    .quiz-badge {
+        display: inline-block;
+        margin-bottom: 14px;
+        padding: 6px 14px;
+        background: #fff1ee;
+        border: 1px solid #fbded8;
+        border-radius: 8px;
+        color: #ef735f;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    h1 {
+        margin: 0 0 20px;
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+    }
+
+    .quiz-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .chip {
+        padding: 8px 16px;
+        background: #f5f7f3;
+        border: 1px solid #e4e8e2;
+        border-radius: 999px;
+        color: #5f6d70;
+        font-size: 14px;
+    }
+
+    .chip b { color: #1f2a2e; }
+
+    /* ---------- Question cards ---------- */
+    section {
+        margin-bottom: 20px;
+        padding: 30px 34px;
+        background: #ffffff;
+        border: 1px solid #eee9e2;
+        border-radius: 24px;
+        box-shadow: 0 8px 30px rgba(31, 42, 46, 0.05);
+    }
+
+    h2 {
+        margin: 0 0 20px;
+        font-size: 20px;
+    }
+
+    label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+        padding: 13px 16px;
+        border: 1px solid #e4e8e2;
+        border-radius: 12px;
+        cursor: pointer;
+    }
+
+    label:hover { background: #f5f7f3; }
+
+    label:has(input:checked) {
+        background: #fff1ee;
+        border-color: #ef735f;
+    }
+
+    label:focus-within {
+        outline: 2px solid #ef735f;
+        outline-offset: 1px;
+    }
+
+    input[type="radio"] {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: #ef735f;
+    }
+
+    section br,
+    hr { display: none; }
+
+    #submit-button {
+        padding: 15px 30px;
+        background: #ef735f;
+        border: none;
+        border-radius: 12px;
+        color: #ffffff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    #submit-button:hover { background: #e0614d; }
+
+    #submit-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 500px) {
+        body { padding: 28px 16px; }
+        .quiz-header { padding: 24px 22px; border-radius: 20px; }
+        h1 { font-size: 30px; }
+        section { padding: 22px 18px; }
+        #submit-button { width: 100%; }
+    }
+</style>
+
+<header class="quiz-header">
+    <span class="quiz-badge">✦ Study quiz</span>
+    <h1>{{ attempt.quiz.title }}</h1>
+
+    <div class="quiz-meta">
+        <span class="chip"><b>Topic:</b> {{ attempt.quiz.material.title }}</span>
+        <span class="chip"><b>Difficulty:</b> {{ attempt.quiz.get_difficulty_display }}</span>
+    </div>
+</header>
 
 <form
     id="quiz-form"
@@ -66,7 +218,6 @@
 
 <script>
     const form = document.getElementById("quiz-form");
-    const timer = document.getElementById("timer");
     const submitButton = document.getElementById("submit-button");
 
     let remainingSeconds = Number(form.dataset.remainingSeconds);
@@ -81,13 +232,6 @@
     }
 
     function updateTimer() {
-        const minutes = Math.floor(remainingSeconds / 60);
-        const seconds = remainingSeconds % 60;
-
-        timer.textContent =
-            String(minutes).padStart(2, "0") + ":" +
-            String(seconds).padStart(2, "0");
-
         if (remainingSeconds <= 0) {
             submitWhenTimeEnds();
             return;
