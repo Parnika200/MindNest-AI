@@ -1,10 +1,159 @@
-<h1>Generate a Quiz</h1>
+<style>
+    * { box-sizing: border-box; }
 
-<p><a href="{% url 'quiz_list' %}">Back to Quizzes</a></p>
+    body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 24px;
+        background: #f7f4ef;
+        color: #1f2a2e;
+        font-family: "DM Sans", Arial, sans-serif;
+        line-height: 1.5;
+    }
+
+    /* ---------- Page header ---------- */
+    .page-header {
+        position: relative;
+        margin-bottom: 20px;
+        padding: 32px 36px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #ffffff 0%, #fff4f1 100%);
+        border: 1px solid #eee9e2;
+        border-radius: 24px;
+        box-shadow: 0 8px 30px rgba(31, 42, 46, 0.05);
+    }
+
+    /* coral accent bar on the left edge */
+    .page-header::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 6px;
+        background: #ef735f;
+    }
+
+    .page-badge {
+        display: inline-block;
+        margin-bottom: 14px;
+        padding: 6px 14px;
+        background: #fff1ee;
+        border: 1px solid #fbded8;
+        border-radius: 8px;
+        color: #ef735f;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    h1 {
+        margin: 0 0 8px;
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        margin: 0;
+        color: #5f6d70;
+    }
+
+    /* "Back to Quizzes" link */
+    .back-link { margin: 0 0 20px; }
+
+    .back-link a {
+        color: #7d8a8d;
+        text-decoration: none;
+    }
+
+    .back-link a:hover { color: #ef735f; }
+
+    /* Messages and the "no material" text */
+    .notice {
+        margin: 0 0 20px;
+        padding: 14px 20px;
+        background: #fff1ee;
+        border: 1px solid #fbded8;
+        border-radius: 12px;
+        color: #c95443;
+    }
+
+    /* ---------- Form card ---------- */
+    form {
+        padding: 34px;
+        background: #ffffff;
+        border: 1px solid #eee9e2;
+        border-radius: 24px;
+        box-shadow: 0 8px 30px rgba(31, 42, 46, 0.05);
+    }
+
+    form p { margin: 0 0 22px; }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+
+    select {
+        width: 100%;
+        padding: 13px 14px;
+        background: #f5f7f3;
+        border: 1px solid #e4e8e2;
+        border-radius: 12px;
+        color: #1f2a2e;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    select:focus {
+        outline: 2px solid #ef735f;
+        outline-offset: 1px;
+    }
+
+    button {
+        padding: 15px 28px;
+        background: #ef735f;
+        border: none;
+        border-radius: 12px;
+        color: #ffffff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    button:hover { background: #e0614d; }
+
+    button:focus-visible {
+        outline: 2px solid #1f2a2e;
+        outline-offset: 2px;
+    }
+
+    @media (max-width: 500px) {
+        body { padding: 28px 16px; }
+        .page-header { padding: 24px 22px; border-radius: 20px; }
+        h1 { font-size: 30px; }
+        form { padding: 22px; }
+        button { width: 100%; }
+    }
+</style>
+
+<header class="page-header">
+    <span class="page-badge">✦ Study quiz</span>
+    <h1>Generate a Quiz</h1>
+    <p class="page-subtitle">
+        Pick a material, a difficulty and the number of questions.
+    </p>
+</header>
+
+<p class="back-link"><a href="{% url 'quiz_list' %}">Back to Quizzes</a></p>
 
 {% if messages %}
     {% for message in messages %}
-        <p>{{ message }}</p>
+        <p class="notice">{{ message }}</p>
     {% endfor %}
 {% endif %}
 
@@ -42,12 +191,10 @@
             </select>
         </p>
 
-        <p>Each quiz has a 10-minute timer.</p>
-
         <button type="submit">Generate quiz</button>
     </form>
 {% else %}
-    <p>
+    <p class="notice">
         You need a processed material with extracted text before you can
         generate a quiz.
     </p>
