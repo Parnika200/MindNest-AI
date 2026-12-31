@@ -1,57 +1,437 @@
 {% include "shared/navbar.html" %}
-<h1>View Summaries</h1>
 
-<form method="get">
-    <label for="summary-search">Search topic or summary text:</label>
-    <input
-        id="summary-search"
-        type="search"
-        name="q"
-        value="{{ search_query }}"
-        placeholder="Search summaries"
-    >
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
 
-    <label for="summary-type-filter">Filter by type:</label>
-    <select id="summary-type-filter" name="type">
-        <option value="">All types</option>
-        {% for value, label in summary_types %}
-            <option
-                value="{{ value }}"
-                {% if selected_type == value %}selected{% endif %}
+    :root {
+        --coral: #e8735f;
+        --coral-dark: #d65f4b;
+        --sidebar-bg: #1f2c32;
+        --page-bg: #f6f4f1;
+        --card-bg: #ffffff;
+        --ink: #1f2b30;
+        --muted: #6f7a7e;
+        --line: #ece7e1;
+        --mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: var(--page-bg);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------------- ANIMATIONS ---------------- */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDot {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(232, 115, 95, 0.45); }
+        50%      { box-shadow: 0 0 0 8px rgba(232, 115, 95, 0); }
+    }
+
+    /* ---------------- PAGE ---------------- */
+    .summary-page {
+        padding: 40px 48px 60px;
+        max-width: 1040px;
+    }
+
+    .summary-page::before {
+        content: "YOUR SPACE   /   SUMMARIES";
+        display: block;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        color: var(--muted);
+        margin-bottom: 40px;
+        white-space: pre;
+        animation: fadeUp .5s ease both;
+    }
+
+    .summary-page h1 {
+        margin: 0 0 28px;
+        font-size: clamp(28px, 3.4vw, 42px);
+        line-height: 1.05;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        color: var(--ink);
+        animation: fadeUp .55s ease .05s both;
+    }
+
+    /* ---------------- FILTER CARD ---------------- */
+    .filter-form {
+        display: flex;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 18px;
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 26px 28px;
+        margin-bottom: 34px;
+        box-shadow: 0 1px 2px rgba(31, 43, 48, 0.03), 0 8px 24px rgba(31, 43, 48, 0.03);
+        animation: fadeUp .6s ease .12s both;
+    }
+
+    .filter-form .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .filter-form .field-search { flex: 2 1 280px; }
+    .filter-form .field-type   { flex: 1 1 200px; }
+
+    .filter-form label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+    }
+
+    .filter-form input[type="search"],
+    .filter-form select {
+        width: 100%;
+        box-sizing: border-box;
+        font: inherit;
+        font-size: 15px;
+        color: var(--ink);
+        background-color: #faf8f5;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 16px;
+        outline: none;
+        transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+
+    .filter-form input[type="search"]::placeholder { color: #9aa3a6; }
+
+    .filter-form select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236f7a7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        background-size: 18px;
+        padding-right: 44px;
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+    }
+
+    .filter-form input[type="search"]:hover,
+    .filter-form select:hover { border-color: #ddd6cd; }
+
+    .filter-form input[type="search"]:focus,
+    .filter-form select:focus {
+        background-color: #ffffff;
+        border-color: var(--coral);
+        box-shadow: 0 0 0 4px rgba(232, 115, 95, 0.15);
+    }
+
+    .filter-form button[type="submit"] {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font: inherit;
+        font-size: 15.5px;
+        font-weight: 600;
+        color: #ffffff;
+        background: var(--coral);
+        border: 0;
+        border-radius: 14px;
+        padding: 13px 26px;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(232, 115, 95, 0.3);
+        transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .filter-form button[type="submit"]::before {
+        content: "\2726";
+        font-size: 14px;
+        transition: transform .3s ease;
+    }
+
+    .filter-form button[type="submit"]::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -80%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        transform: skewX(-20deg);
+        transition: left .6s ease;
+    }
+
+    .filter-form button[type="submit"]:hover {
+        background: var(--coral-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(232, 115, 95, 0.38);
+    }
+
+    .filter-form button[type="submit"]:hover::before { transform: rotate(90deg) scale(1.15); }
+    .filter-form button[type="submit"]:hover::after  { left: 130%; }
+
+    .filter-form button[type="submit"]:active {
+        transform: translateY(0);
+        box-shadow: 0 6px 14px rgba(232, 115, 95, 0.3);
+    }
+
+    .clear-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-decoration: none;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 15px 22px;
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease;
+    }
+
+    .clear-link:hover {
+        transform: translateY(-2px);
+        border-color: var(--coral);
+        color: var(--coral);
+        box-shadow: 0 12px 28px rgba(31, 43, 48, 0.08);
+    }
+
+    /* ---------------- TOPIC GROUPS ---------------- */
+    .topic-group {
+        margin-bottom: 36px;
+        animation: fadeUp .6s ease .2s both;
+    }
+
+    .topic-group:nth-of-type(2) { animation-delay: .28s; }
+    .topic-group:nth-of-type(3) { animation-delay: .36s; }
+    .topic-group:nth-of-type(n+4) { animation-delay: .42s; }
+
+    .topic-group h2 {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0 0 18px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+    }
+
+    .topic-group h2::before {
+        content: "";
+        flex-shrink: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--coral);
+        animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    /* ---------------- SUMMARY CARD ---------------- */
+    .summary-card {
+        position: relative;
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 26px 30px 28px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 2px rgba(31, 43, 48, 0.03), 0 8px 24px rgba(31, 43, 48, 0.03);
+        transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+
+    .summary-card::before {
+        content: "\2727";
+        position: absolute;
+        top: 22px;
+        right: 24px;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: #fdeeed;
+        color: var(--coral);
+        font-size: 16px;
+        transition: transform .3s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-3px);
+        border-color: #e3dbd1;
+        box-shadow: 0 14px 32px rgba(31, 43, 48, 0.09);
+    }
+
+    .summary-card:hover::before { transform: rotate(20deg) scale(1.08); }
+
+    .summary-card h3 {
+        display: inline-block;
+        margin: 0 0 10px;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #0e7b66;
+        background: #e1f3ee;
+        padding: 6px 14px;
+        border-radius: 999px;
+    }
+
+    .summary-card p {
+        margin: 0 0 16px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+    }
+
+    .summary-card pre {
+        margin: 0 0 20px;
+        padding: 20px 22px;
+        font-family: 'DM Sans', system-ui, sans-serif;
+        font-size: 15.5px;
+        line-height: 1.7;
+        color: var(--ink);
+        background: #faf8f5;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--coral);
+        border-radius: 14px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 420px;
+        overflow-y: auto;
+    }
+
+    .download-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #ffffff;
+        text-decoration: none;
+        background: var(--sidebar-bg);
+        padding: 11px 20px;
+        border-radius: 12px;
+        transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+
+    .download-link::before {
+        content: "\2193";
+        font-size: 16px;
+        transition: transform .25s ease;
+    }
+
+    .download-link:hover {
+        background: var(--coral);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(232, 115, 95, 0.3);
+    }
+
+    .download-link:hover::before { transform: translateY(3px); }
+
+    /* ---------------- EMPTY STATE ---------------- */
+    .empty-notice {
+        margin: 0;
+        padding: 40px 26px;
+        text-align: center;
+        font-size: 15.5px;
+        line-height: 1.6;
+        color: var(--muted);
+        background: #faf8f5;
+        border: 1.5px dashed #ddd6cd;
+        border-radius: 16px;
+        animation: fadeUp .6s ease .2s both;
+    }
+
+    /* ---------------- RESPONSIVE ---------------- */
+    @media (max-width: 860px) {
+        .summary-page { padding: 24px 20px 48px; }
+        .summary-page::before { margin-bottom: 28px; }
+        .filter-form { padding: 22px 20px; }
+        .summary-card { padding: 22px 20px 24px; }
+        .summary-card::before { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+</style>
+
+<main class="summary-page">
+    <h1>View Summaries</h1>
+
+    <form class="filter-form" method="get">
+        <div class="field field-search">
+            <label for="summary-search">Search topic or summary text:</label>
+            <input
+                id="summary-search"
+                type="search"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search summaries"
             >
-                {{ label }}
-            </option>
+        </div>
+
+        <div class="field field-type">
+            <label for="summary-type-filter">Filter by type:</label>
+            <select id="summary-type-filter" name="type">
+                <option value="">All types</option>
+                {% for value, label in summary_types %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_type == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit">Search</button>
+        <a class="clear-link" href="{% url 'summary_list' %}">Clear</a>
+    </form>
+
+    {% if summaries %}
+        {% regroup summaries by material as topic_groups %}
+
+        {% for group in topic_groups %}
+            <section class="topic-group">
+                <h2>{{ group.grouper.title }}</h2>
+
+                {% for summary in group.list %}
+                    <article class="summary-card">
+                        <h3>{{ summary.get_summary_type_display }}</h3>
+                        <p>
+                            Generated:
+                            {{ summary.generated_at|date:"d M Y, H:i" }}
+                        </p>
+
+                        <pre>{{ summary.summary_text }}</pre>
+
+                        <a class="download-link" href="{% url 'summary_download' summary.id %}">
+                            Download PDF
+                        </a>
+                    </article>
+                {% endfor %}
+            </section>
         {% endfor %}
-    </select>
-
-    <button type="submit">Search</button>
-    <a href="{% url 'summary_list' %}">Clear</a>
-</form>
-
-{% if summaries %}
-    {% regroup summaries by material as topic_groups %}
-
-    {% for group in topic_groups %}
-        <section>
-            <h2>{{ group.grouper.title }}</h2>
-
-            {% for summary in group.list %}
-                <article>
-                    <h3>{{ summary.get_summary_type_display }}</h3>
-                    <p>
-                        Generated:
-                        {{ summary.generated_at|date:"d M Y, H:i" }}
-                    </p>
-
-                    <pre>{{ summary.summary_text }}</pre>
-
-                    <a href="{% url 'summary_download' summary.id %}">
-                        Download PDF
-                    </a>
-                </article>
-            {% endfor %}
-        </section>
-    {% endfor %}
-{% else %}
-    <p>No summaries match your search. Generate one from My Materials.</p>
-{% endif %}
+    {% else %}
+        <p class="empty-notice">No summaries match your search. Generate one from My Materials.</p>
+    {% endif %}
+</main>
