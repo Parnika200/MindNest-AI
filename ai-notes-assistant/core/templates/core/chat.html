@@ -1,80 +1,536 @@
+
+
+
+
 {% include "shared/navbar.html" %}
-<h1>Chat with your study material</h1>
 
-<p><a href="{% url 'material_list' %}">Back to My Materials</a></p>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
 
-{% if messages %}
-    {% for message in messages %}
-        <p>{{ message }}</p>
-    {% endfor %}
-{% endif %}
+    :root {
+        --coral: #e8735f;
+        --coral-dark: #d65f4b;
+        --sidebar-bg: #1f2c32;
+        --page-bg: #f6f4f1;
+        --card-bg: #ffffff;
+        --ink: #1f2b30;
+        --muted: #6f7a7e;
+        --line: #ece7e1;
+        --mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
 
-<form method="get" action="{% url 'chat_page' %}">
-    <label for="material-select">Choose a study material:</label>
+    body {
+        margin: 0;
+        font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: var(--page-bg);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+    }
 
-    <select id="material-select" name="material_id" required>
-        <option value="">-- Select material --</option>
+    /* ---------------- ANIMATIONS ---------------- */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
 
-        {% for material in materials %}
-            <option
-                value="{{ material.id }}"
-                {% if selected_material and selected_material.id == material.id %}
-                    selected
-                {% endif %}
-            >
-                {{ material.title }} ({{ material.file_type }})
-            </option>
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-16px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(16px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulseDot {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(232, 115, 95, 0.45); }
+        50%      { box-shadow: 0 0 0 8px rgba(232, 115, 95, 0); }
+    }
+
+    /* ---------------- PAGE ---------------- */
+    .chat-page {
+        padding: 40px 48px 60px;
+        max-width: 960px;
+    }
+
+    .chat-page::before {
+        content: "YOUR SPACE   /   CHAT";
+        display: block;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        color: var(--muted);
+        margin-bottom: 40px;
+        white-space: pre;
+        animation: fadeUp .5s ease both;
+    }
+
+    .chat-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+        animation: fadeUp .55s ease .05s both;
+    }
+
+    .chat-head h1 {
+        margin: 0;
+        font-size: clamp(28px, 3.4vw, 42px);
+        line-height: 1.05;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        color: var(--ink);
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-decoration: none;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 22px 14px 18px;
+        box-shadow: 0 1px 2px rgba(31, 43, 48, 0.03);
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease;
+    }
+
+    .back-link::before {
+        content: "\25A4";
+        font-size: 14px;
+        color: var(--coral);
+    }
+
+    .back-link::after {
+        content: "\2192";
+        transition: transform .2s ease;
+    }
+
+    .back-link:hover {
+        transform: translateY(-2px);
+        border-color: var(--coral);
+        color: var(--coral);
+        box-shadow: 0 12px 28px rgba(31, 43, 48, 0.08);
+    }
+
+    .back-link:hover::after { transform: translateX(4px); }
+
+    /* ---------------- FLASH MESSAGES ---------------- */
+    .flash-message {
+        margin: 0 0 14px;
+        padding: 14px 18px;
+        font-size: 15px;
+        color: #8a3a2b;
+        background: #fdeeed;
+        border-radius: 14px;
+        border-left: 4px solid var(--coral);
+        animation: fadeUp .5s ease .1s both;
+    }
+
+    /* ---------------- CARDS ---------------- */
+    .chat-card {
+        position: relative;
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 28px 32px;
+        margin-bottom: 22px;
+        box-shadow: 0 1px 2px rgba(31, 43, 48, 0.03), 0 8px 24px rgba(31, 43, 48, 0.03);
+        animation: fadeUp .6s ease .15s both;
+    }
+
+    /* ---------------- SELECT FORM ---------------- */
+    .select-form {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .select-form label,
+    .ask-form label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+    }
+
+    .select-form label {
+        flex: 0 0 100%;
+        margin-bottom: -4px;
+    }
+
+    .select-form select {
+        flex: 1 1 280px;
+        min-width: 0;
+        font: inherit;
+        font-size: 15px;
+        color: var(--ink);
+        background-color: #faf8f5;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236f7a7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        background-size: 18px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 44px 13px 16px;
+        outline: none;
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+        transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+
+    .select-form select:hover { border-color: #ddd6cd; }
+
+    .select-form select:focus {
+        background-color: #ffffff;
+        border-color: var(--coral);
+        box-shadow: 0 0 0 4px rgba(232, 115, 95, 0.15);
+    }
+
+    /* ---------------- BUTTONS ---------------- */
+    .chat-page button[type="submit"] {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font: inherit;
+        font-size: 15.5px;
+        font-weight: 600;
+        color: #ffffff;
+        background: var(--coral);
+        border: 0;
+        border-radius: 14px;
+        padding: 13px 26px;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(232, 115, 95, 0.3);
+        transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .chat-page button[type="submit"]::before {
+        content: "\2726";
+        font-size: 14px;
+        transition: transform .3s ease;
+    }
+
+    .chat-page button[type="submit"]::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -80%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        transform: skewX(-20deg);
+        transition: left .6s ease;
+    }
+
+    .chat-page button[type="submit"]:hover {
+        background: var(--coral-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(232, 115, 95, 0.38);
+    }
+
+    .chat-page button[type="submit"]:hover::before { transform: rotate(90deg) scale(1.15); }
+    .chat-page button[type="submit"]:hover::after  { left: 130%; }
+
+    .chat-page button[type="submit"]:active {
+        transform: translateY(0);
+        box-shadow: 0 6px 14px rgba(232, 115, 95, 0.3);
+    }
+
+    /* ---------------- EMPTY NOTICE ---------------- */
+    .empty-notice {
+        margin: 0 0 22px;
+        padding: 26px;
+        text-align: center;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--muted);
+        background: #faf8f5;
+        border: 1.5px dashed #ddd6cd;
+        border-radius: 16px;
+        animation: fadeUp .6s ease .2s both;
+    }
+
+    /* ---------------- CONVERSATION ---------------- */
+    .chat-title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 34px 0 18px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        animation: fadeUp .55s ease .2s both;
+    }
+
+    .chat-title::before {
+        content: "";
+        flex-shrink: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--coral);
+        animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    .chat-thread {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 28px 32px 12px;
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 1px 2px rgba(31, 43, 48, 0.03), 0 8px 24px rgba(31, 43, 48, 0.03);
+        animation: fadeUp .6s ease .25s both;
+    }
+
+    .chat-item {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+    }
+
+    .chat-item p {
+        margin: 0;
+    }
+
+    .chat-label {
+        margin: 0 0 6px;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .chat-label strong { font-weight: 500; }
+
+    .chat-label-you {
+        align-self: flex-end;
+        margin-top: 8px;
+    }
+
+    .chat-label-ai {
+        align-self: flex-start;
+        margin-top: 14px;
+    }
+
+    .bubble {
+        max-width: 82%;
+        padding: 15px 20px;
+        font-size: 15.5px;
+        line-height: 1.6;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    .bubble-you {
+        align-self: flex-end;
+        color: #ffffff;
+        background: var(--coral);
+        border-radius: 20px 20px 6px 20px;
+        box-shadow: 0 8px 20px rgba(232, 115, 95, 0.22);
+        animation: slideInRight .5s ease both;
+    }
+
+    .bubble-ai {
+        align-self: flex-start;
+        color: var(--ink);
+        background: #faf8f5;
+        border: 1px solid var(--line);
+        border-radius: 20px 20px 20px 6px;
+        animation: slideInLeft .5s ease .1s both;
+    }
+
+    .chat-item small {
+        align-self: flex-start;
+        margin-top: 10px;
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+    }
+
+    .chat-item hr {
+        width: 100%;
+        height: 1px;
+        margin: 18px 0 14px;
+        border: 0;
+        background: var(--line);
+    }
+
+    .chat-item:last-child hr { display: none; }
+
+    .no-chat {
+        margin: 0;
+        padding: 26px;
+        text-align: center;
+        font-size: 15px;
+        color: var(--muted);
+        background: #faf8f5;
+        border: 1.5px dashed #ddd6cd;
+        border-radius: 16px;
+        margin-bottom: 22px;
+        animation: fadeUp .6s ease .25s both;
+    }
+
+    /* ---------------- ASK FORM ---------------- */
+    .ask-card {
+        padding: 28px 32px 30px;
+        animation: fadeUp .6s ease .3s both;
+    }
+
+    .ask-form {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .ask-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font: inherit;
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--ink);
+        background: #faf8f5;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 8px;
+        resize: vertical;
+        min-height: 110px;
+        outline: none;
+        transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .ask-form textarea:focus {
+        background: #ffffff;
+        border-color: var(--coral);
+        box-shadow: 0 0 0 4px rgba(232, 115, 95, 0.15);
+    }
+
+    /* ---------------- RESPONSIVE ---------------- */
+    @media (max-width: 860px) {
+        .chat-page { padding: 24px 20px 48px; }
+        .chat-page::before { margin-bottom: 28px; }
+        .chat-card, .ask-card { padding: 22px 20px; }
+        .chat-thread { padding: 22px 18px 10px; }
+        .bubble { max-width: 92%; }
+        .chat-head { align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+</style>
+
+<main class="chat-page">
+    <div class="chat-head">
+        <h1>Chat with your study material</h1>
+
+        <a class="back-link" href="{% url 'material_list' %}">Back to My Materials</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
         {% endfor %}
-    </select>
-
-    <button type="submit">Open chat</button>
-</form>
-
-{% if not materials %}
-    <p>
-        You don’t have any processed materials yet.
-        Upload a file and wait for text extraction before starting a chat.
-    </p>
-{% endif %}
-
-{% if selected_material %}
-    <h2>Chat about: {{ selected_material.title }}</h2>
-
-    {% if chat_history %}
-        {% for item in chat_history %}
-            <section>
-                <p><strong>You:</strong></p>
-                <p>{{ item.question|linebreaksbr }}</p>
-
-                <p><strong>Assistant:</strong></p>
-                <p>{{ item.answer|linebreaksbr }}</p>
-
-                <small>{{ item.asked_at|date:"d M Y, H:i" }}</small>
-                <hr>
-            </section>
-        {% endfor %}
-    {% else %}
-        <p>No questions asked about this material yet.</p>
     {% endif %}
 
-    <form method="post" action="{% url 'chat_page' %}?material_id={{ selected_material.id }}">
-        {% csrf_token %}
+    <section class="chat-card">
+        <form class="select-form" method="get" action="{% url 'chat_page' %}">
+            <label for="material-select">Choose a study material:</label>
 
-        <input
-            type="hidden"
-            name="material_id"
-            value="{{ selected_material.id }}"
-        >
+            <select id="material-select" name="material_id" required>
+                <option value="">-- Select material --</option>
 
-        <label for="question">Ask a question:</label>
-        <textarea
-            id="question"
-            name="question"
-            rows="4"
-            maxlength="2000"
-            required
-        ></textarea>
+                {% for material in materials %}
+                    <option
+                        value="{{ material.id }}"
+                        {% if selected_material and selected_material.id == material.id %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ material.title }} ({{ material.file_type }})
+                    </option>
+                {% endfor %}
+            </select>
 
-        <button type="submit">Send question</button>
-    </form>
-{% endif %}
+            <button type="submit">Open chat</button>
+        </form>
+    </section>
+
+    {% if not materials %}
+        <p class="empty-notice">
+            You don’t have any processed materials yet.
+            Upload a file and wait for text extraction before starting a chat.
+        </p>
+    {% endif %}
+
+    {% if selected_material %}
+        <h2 class="chat-title">Chat about: {{ selected_material.title }}</h2>
+
+        {% if chat_history %}
+            <div class="chat-thread">
+                {% for item in chat_history %}
+                    <section class="chat-item">
+                        <p class="chat-label chat-label-you"><strong>You:</strong></p>
+                        <p class="bubble bubble-you">{{ item.question|linebreaksbr }}</p>
+
+                        <p class="chat-label chat-label-ai"><strong>Assistant:</strong></p>
+                        <p class="bubble bubble-ai">{{ item.answer|linebreaksbr }}</p>
+
+                        <small>{{ item.asked_at|date:"d M Y, H:i" }}</small>
+                        <hr>
+                    </section>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-chat">No questions asked about this material yet.</p>
+        {% endif %}
+
+        <section class="chat-card ask-card">
+            <form class="ask-form" method="post" action="{% url 'chat_page' %}?material_id={{ selected_material.id }}">
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="material_id"
+                    value="{{ selected_material.id }}"
+                >
+
+                <label for="question">Ask a question:</label>
+                <textarea
+                    id="question"
+                    name="question"
+                    rows="4"
+                    maxlength="2000"
+                    required
+                ></textarea>
+
+                <button type="submit">Send question</button>
+            </form>
+        </section>
+    {% endif %}
+</main>
