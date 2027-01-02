@@ -1,122 +1,698 @@
+<style>
+/* =========================================================
+   MindNest AI — Flashcards page
+   Everything is scoped under .flashcards-page so no other
+   page is affected. Matches the My Study Materials page.
+   ========================================================= */
+
+body:has(.flashcards-page) {
+    background: #f6f4ef;
+}
+
+.flashcards-page {
+    --fc-page-bg: #f6f4ef;
+    --fc-card-bg: #ffffff;
+    --fc-field-bg: #f7f5f0;
+    --fc-line: #e9e5dc;
+    --fc-ink: #1b2226;
+    --fc-muted: #6b7378;
+    --fc-charcoal: #19262b;
+    --fc-coral: #ee7a66;
+    --fc-coral-dark: #e5654f;
+    --fc-coral-soft: #fdece8;
+    --fc-radius-lg: 24px;
+    --fc-radius-md: 14px;
+    --fc-radius-pill: 999px;
+    --fc-shadow: 0 10px 30px rgba(25, 38, 43, 0.06);
+    --fc-shadow-coral: 0 10px 22px rgba(238, 122, 102, 0.28);
+    --fc-mono: "JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    min-height: 100vh;
+    background: var(--fc-page-bg);
+    color: var(--fc-ink);
+    font-family: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    box-sizing: border-box;
+}
+
+.flashcards-page *,
+.flashcards-page *::before,
+.flashcards-page *::after {
+    box-sizing: border-box;
+}
+
+.flashcards-page .fc-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 56px 60px 72px;
+}
+
+/* ---------- Header ---------- */
+.flashcards-page .fc-breadcrumb {
+    margin: 0 0 34px;
+    color: var(--fc-muted);
+    font-family: var(--fc-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.flashcards-page .fc-breadcrumb span {
+    margin: 0 18px;
+}
+
+.flashcards-page .fc-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.flashcards-page .fc-header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.flashcards-page .fc-subtitle {
+    margin: 0;
+    color: var(--fc-muted);
+    font-size: 1.1rem;
+}
+
+.flashcards-page .fc-header__links {
+    margin: 0;
+}
+
+/* ---------- Buttons ---------- */
+.flashcards-page .fc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border: 1px solid transparent;
+    border-radius: var(--fc-radius-pill);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease,
+                color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.flashcards-page .fc-btn--small {
+    padding: 11px 20px;
+    font-size: 0.95rem;
+}
+
+.flashcards-page .fc-btn--primary {
+    background: var(--fc-coral);
+    color: #fff;
+    box-shadow: var(--fc-shadow-coral);
+}
+
+.flashcards-page .fc-btn--primary:hover {
+    background: var(--fc-coral-dark);
+}
+
+.flashcards-page .fc-btn--dark {
+    background: var(--fc-charcoal);
+    color: #fff;
+}
+
+.flashcards-page .fc-btn--dark:hover {
+    background: #26373d;
+}
+
+.flashcards-page .fc-btn--ghost {
+    background: var(--fc-card-bg);
+    border-color: var(--fc-line);
+    color: var(--fc-ink);
+}
+
+.flashcards-page .fc-btn--ghost:hover {
+    border-color: var(--fc-coral);
+    color: var(--fc-coral-dark);
+}
+
+.flashcards-page .fc-btn:focus-visible,
+.flashcards-page select:focus-visible,
+.flashcards-page .fc-answer summary:focus-visible {
+    outline: 3px solid rgba(238, 122, 102, 0.45);
+    outline-offset: 2px;
+}
+
+/* ---------- Messages ---------- */
+.flashcards-page .fc-messages {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.flashcards-page .fc-message {
+    margin: 0;
+    padding: 14px 20px;
+    border: 1px solid var(--fc-line);
+    border-left: 4px solid var(--fc-coral);
+    border-radius: var(--fc-radius-md);
+    background: var(--fc-card-bg);
+    box-shadow: var(--fc-shadow);
+}
+
+/* ---------- Panels ---------- */
+.flashcards-page .fc-panel {
+    margin-bottom: 20px;
+    padding: 28px 32px;
+    border: 1px solid var(--fc-line);
+    border-radius: var(--fc-radius-lg);
+    background: var(--fc-card-bg);
+    box-shadow: var(--fc-shadow);
+}
+
+.flashcards-page .fc-panel__title {
+    margin: 0 0 18px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.flashcards-page .fc-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.flashcards-page .fc-form-row label {
+    color: var(--fc-muted);
+    font-weight: 600;
+}
+
+.flashcards-page select {
+    min-width: 220px;
+    padding: 12px 40px 12px 16px;
+    border: 1px solid var(--fc-line);
+    border-radius: var(--fc-radius-md);
+    background-color: var(--fc-field-bg);
+    color: var(--fc-ink);
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.flashcards-page select:hover {
+    border-color: var(--fc-coral);
+}
+
+.flashcards-page .fc-note {
+    margin: 16px 0 0;
+    padding: 12px 16px;
+    border-radius: var(--fc-radius-md);
+    background: var(--fc-field-bg);
+    color: var(--fc-muted);
+    font-size: 0.95rem;
+}
+
+.flashcards-page .fc-note--center {
+    margin-top: 28px;
+    text-align: center;
+}
+
+.flashcards-page .fc-material-title {
+    margin: 36px 0 18px;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Progress stats ---------- */
+.flashcards-page .fc-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+.flashcards-page .fc-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 20px;
+    border: 1px solid var(--fc-line);
+    border-radius: var(--fc-radius-md);
+    background: var(--fc-field-bg);
+}
+
+.flashcards-page .fc-stat__label {
+    color: var(--fc-muted);
+    font-size: 0.9rem;
+}
+
+.flashcards-page .fc-stat__value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.flashcards-page .fc-stat__value--small {
+    font-size: 1.1rem;
+    line-height: 1.4;
+}
+
+.flashcards-page .fc-stat__value--pill {
+    align-self: flex-start;
+    padding: 7px 16px;
+    border-radius: var(--fc-radius-pill);
+    background: var(--fc-charcoal);
+    color: #fff;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+/* ---------- Review header + bar ---------- */
+.flashcards-page .fc-review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin: 36px 0 12px;
+}
+
+.flashcards-page .fc-review-head h3 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.flashcards-page .fc-review-count {
+    margin: 0;
+    color: var(--fc-muted);
+    font-weight: 600;
+}
+
+.flashcards-page .fc-bar {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--fc-radius-pill);
+    background: var(--fc-line);
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.flashcards-page .fc-bar::-webkit-progress-bar {
+    background: var(--fc-line);
+    border-radius: var(--fc-radius-pill);
+}
+
+.flashcards-page .fc-bar::-webkit-progress-value {
+    background: var(--fc-coral);
+    border-radius: var(--fc-radius-pill);
+}
+
+.flashcards-page .fc-bar::-moz-progress-bar {
+    background: var(--fc-coral);
+    border-radius: var(--fc-radius-pill);
+}
+
+/* ---------- Question cards ---------- */
+.flashcards-page .fc-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-items: start;
+    gap: 20px;
+}
+
+.flashcards-page .fc-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 26px;
+    border: 1px solid var(--fc-line);
+    border-radius: var(--fc-radius-lg);
+    background: var(--fc-card-bg);
+    box-shadow: var(--fc-shadow);
+}
+
+.flashcards-page .fc-card--reviewed {
+    border-color: var(--fc-charcoal);
+}
+
+.flashcards-page .fc-card__index {
+    color: var(--fc-muted);
+    font-family: var(--fc-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.flashcards-page .fc-card__question {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.flashcards-page .fc-card__question strong {
+    color: var(--fc-coral-dark);
+}
+
+/* Answer disclosure */
+.flashcards-page .fc-answer {
+    border: 1px solid var(--fc-line);
+    border-radius: var(--fc-radius-md);
+    background: var(--fc-field-bg);
+}
+
+.flashcards-page .fc-answer summary {
+    padding: 13px 18px;
+    border-radius: var(--fc-radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    list-style-position: inside;
+}
+
+.flashcards-page .fc-answer summary::marker {
+    color: var(--fc-coral);
+}
+
+.flashcards-page .fc-answer summary:hover {
+    color: var(--fc-coral-dark);
+}
+
+.flashcards-page .fc-answer[open] {
+    border-color: var(--fc-coral);
+    background: var(--fc-coral-soft);
+}
+
+.flashcards-page .fc-answer p {
+    margin: 0;
+    padding: 4px 18px 18px;
+    overflow-wrap: anywhere;
+}
+
+/* Reviewed state + mark button */
+.flashcards-page .fc-reviewed {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 16px;
+    border-radius: var(--fc-radius-pill);
+    background: var(--fc-charcoal);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.flashcards-page .fc-reviewed::before {
+    content: "\2713";
+    color: var(--fc-coral);
+    font-weight: 700;
+}
+
+.flashcards-page .fc-card__form {
+    margin: 0;
+}
+
+/* Finish */
+.flashcards-page .fc-finish {
+    display: flex;
+    justify-content: center;
+    margin: 32px 0 0;
+}
+
+/* ---------- Empty state ---------- */
+.flashcards-page .fc-empty {
+    margin-top: 28px;
+    padding: 48px 32px;
+    border: 1px dashed var(--fc-line);
+    border-radius: var(--fc-radius-lg);
+    background: var(--fc-card-bg);
+    box-shadow: var(--fc-shadow);
+    text-align: center;
+}
+
+.flashcards-page .fc-empty p {
+    margin: 0;
+    color: var(--fc-muted);
+    font-size: 1.1rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .flashcards-page .fc-shell {
+        padding: 40px 28px 56px;
+    }
+
+    .flashcards-page .fc-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 640px) {
+    .flashcards-page .fc-shell {
+        padding: 28px 16px 40px;
+    }
+
+    .flashcards-page .fc-breadcrumb {
+        margin-bottom: 22px;
+        letter-spacing: 0.16em;
+    }
+
+    .flashcards-page .fc-header__links,
+    .flashcards-page .fc-header__links .fc-btn {
+        width: 100%;
+    }
+
+    .flashcards-page .fc-panel {
+        padding: 22px 18px;
+        border-radius: 20px;
+    }
+
+    .flashcards-page .fc-form-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .flashcards-page .fc-form-row select,
+    .flashcards-page .fc-form-row .fc-btn {
+        width: 100%;
+    }
+
+    .flashcards-page .fc-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .flashcards-page .fc-card {
+        padding: 20px 18px;
+        border-radius: 20px;
+    }
+
+    .flashcards-page .fc-card__form .fc-btn,
+    .flashcards-page .fc-finish .fc-btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flashcards-page .fc-btn {
+        transition: none;
+    }
+}
+
+</style>
+
 {% include "shared/navbar.html" %}
-<h1>Flashcards</h1>
 
-<p>
-    <a href="{% url 'material_list' %}">My Materials</a>
-</p>
+<main class="flashcards-page">
+    <div class="fc-shell">
 
-{% if messages %}
-    {% for message in messages %}
-        <p>{{ message }}</p>
-    {% endfor %}
-{% endif %}
+        <p class="fc-breadcrumb">Your space <span>/</span> Flashcards</p>
 
-<form method="get" action="{% url 'flashcard_list' %}">
-    <label for="material-select">Choose study material:</label>
+        <header class="fc-header">
+            <div class="fc-header__text">
+                <h1>Flashcards</h1>
+                <p class="fc-subtitle">Pick a material, generate question cards and revise them one by one.</p>
+            </div>
 
-    <select id="material-select" name="material_id" required>
-        <option value="">-- Choose material --</option>
-
-        {% for material in materials %}
-            <option
-                value="{{ material.id }}"
-                {% if selected_material and selected_material.id == material.id %}
-                    selected
-                {% endif %}
-            >
-                {{ material.title }}
-            </option>
-        {% endfor %}
-    </select>
-
-    <button type="submit">Open flashcards</button>
-</form>
-
-{% if not materials %}
-    <p>
-        You need a processed material with extracted text before generating
-        flashcards.
-    </p>
-{% endif %}
-
-{% if selected_material %}
-    <h2>{{ selected_material.title }}</h2>
-
-    <form method="post" action="{% url 'flashcard_generate' %}">
-        {% csrf_token %}
-
-        <input
-            type="hidden"
-            name="material_id"
-            value="{{ selected_material.id }}"
-        >
-
-        <label for="card-count">Number of cards:</label>
-        <select id="card-count" name="number_of_cards">
-            {% for count in card_counts %}
-                <option value="{{ count }}">{{ count }}</option>
-            {% endfor %}
-        </select>
-
-        <button type="submit">Generate flashcards</button>
-    </form>
-
-    {% if progress %}
-        <h3>Revision progress</h3>
-        <p>Completed review sessions: {{ progress.revision_count }}</p>
-        <p>Status: {{ progress.get_status_display }}</p>
-
-        {% if progress.last_revised_at %}
-            <p>
-                Last revised:
-                {{ progress.last_revised_at|date:"d M Y, H:i" }}
+            <p class="fc-header__links">
+                <a class="fc-btn fc-btn--ghost" href="{% url 'material_list' %}">My Materials</a>
             </p>
+        </header>
+
+        {% if messages %}
+            <div class="fc-messages">
+                {% for message in messages %}
+                    <p class="fc-message">{{ message }}</p>
+                {% endfor %}
+            </div>
         {% endif %}
-    {% endif %}
 
-    {% if cards %}
-        <h3>Review cards</h3>
-        <p>
-            Reviewed {{ reviewed_count }} of {{ cards|length }} cards.
-        </p>
+        <!-- Material selection -->
+        <section class="fc-panel">
+            <h2 class="fc-panel__title">Choose study material</h2>
 
-        {% for card in cards %}
-            <section>
-                <p><strong>Question:</strong> {{ card.question }}</p>
+            <form class="fc-form-row" method="get" action="{% url 'flashcard_list' %}">
+                <label for="material-select">Choose study material:</label>
 
-                <details>
-                    <summary>Show answer</summary>
-                    <p>{{ card.answer|linebreaksbr }}</p>
-                </details>
+                <select id="material-select" name="material_id" required>
+                    <option value="">-- Choose material --</option>
 
-                {% if card.is_reviewed %}
-                    <p>Reviewed</p>
-                {% else %}
+                    {% for material in materials %}
+                        <option
+                            value="{{ material.id }}"
+                            {% if selected_material and selected_material.id == material.id %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ material.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button class="fc-btn fc-btn--dark" type="submit">Open flashcards</button>
+            </form>
+
+            {% if not materials %}
+                <p class="fc-note">
+                    You need a processed material with extracted text before generating
+                    flashcards.
+                </p>
+            {% endif %}
+        </section>
+
+        {% if selected_material %}
+
+            <h2 class="fc-material-title">{{ selected_material.title }}</h2>
+
+            <!-- Generation panel -->
+            <section class="fc-panel">
+                <h3 class="fc-panel__title">Generate flashcards</h3>
+
+                <form class="fc-form-row" method="post" action="{% url 'flashcard_generate' %}">
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="material_id"
+                        value="{{ selected_material.id }}"
+                    >
+
+                    <label for="card-count">Number of cards:</label>
+                    <select id="card-count" name="number_of_cards">
+                        {% for count in card_counts %}
+                            <option value="{{ count }}">{{ count }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <button class="fc-btn fc-btn--primary" type="submit">Generate flashcards</button>
+                </form>
+            </section>
+
+            <!-- Revision progress -->
+            {% if progress %}
+                <section class="fc-panel">
+                    <h3 class="fc-panel__title">Revision progress</h3>
+
+                    <div class="fc-stats">
+                        <div class="fc-stat">
+                            <span class="fc-stat__label">Completed review sessions</span>
+                            <span class="fc-stat__value">{{ progress.revision_count }}</span>
+                        </div>
+
+                        <div class="fc-stat">
+                            <span class="fc-stat__label">Status</span>
+                            <span class="fc-stat__value fc-stat__value--pill">{{ progress.get_status_display }}</span>
+                        </div>
+
+                        {% if progress.last_revised_at %}
+                            <div class="fc-stat">
+                                <span class="fc-stat__label">Last revised</span>
+                                <span class="fc-stat__value fc-stat__value--small">
+                                    {{ progress.last_revised_at|date:"d M Y, H:i" }}
+                                </span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {% if cards %}
+                <div class="fc-review-head">
+                    <h3>Review cards</h3>
+                    <p class="fc-review-count">
+                        Reviewed {{ reviewed_count }} of {{ cards|length }} cards.
+                    </p>
+                </div>
+
+                <progress
+                    class="fc-bar"
+                    value="{{ reviewed_count }}"
+                    max="{{ cards|length }}"
+                ></progress>
+
+                <div class="fc-cards">
+                    {% for card in cards %}
+                        <section class="fc-card{% if card.is_reviewed %} fc-card--reviewed{% endif %}">
+                            <span class="fc-card__index">Card {{ forloop.counter }}</span>
+
+                            <p class="fc-card__question"><strong>Question:</strong> {{ card.question }}</p>
+
+                            <details class="fc-answer">
+                                <summary>Show answer</summary>
+                                <p>{{ card.answer|linebreaksbr }}</p>
+                            </details>
+
+                            {% if card.is_reviewed %}
+                                <p class="fc-reviewed">Reviewed</p>
+                            {% else %}
+                                <form
+                                    class="fc-card__form"
+                                    method="post"
+                                    action="{% url 'flashcard_mark_reviewed' card.id %}"
+                                >
+                                    {% csrf_token %}
+                                    <button class="fc-btn fc-btn--ghost fc-btn--small" type="submit">Mark as reviewed</button>
+                                </form>
+                            {% endif %}
+                        </section>
+                    {% endfor %}
+                </div>
+
+                {% if all_reviewed %}
                     <form
+                        class="fc-finish"
                         method="post"
-                        action="{% url 'flashcard_mark_reviewed' card.id %}"
+                        action="{% url 'revision_finish' selected_material.id %}"
                     >
                         {% csrf_token %}
-                        <button type="submit">Mark as reviewed</button>
+                        <button class="fc-btn fc-btn--primary" type="submit">Finish review session</button>
                     </form>
+                {% else %}
+                    <p class="fc-note fc-note--center">Mark every card as reviewed to finish this review session.</p>
                 {% endif %}
-
-                <hr>
-            </section>
-        {% endfor %}
-
-        {% if all_reviewed %}
-            <form
-                method="post"
-                action="{% url 'revision_finish' selected_material.id %}"
-            >
-                {% csrf_token %}
-                <button type="submit">Finish review session</button>
-            </form>
-        {% else %}
-            <p>Mark every card as reviewed to finish this review session.</p>
+            {% else %}
+                <div class="fc-empty">
+                    <p>No flashcards for this material yet. Generate some above.</p>
+                </div>
+            {% endif %}
         {% endif %}
-    {% else %}
-        <p>No flashcards for this material yet. Generate some above.</p>
-    {% endif %}
-{% endif %}
+
+    </div>
+</main>
