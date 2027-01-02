@@ -6,264 +6,267 @@
     <title>Build My Resume | AI Notes Assistant</title>
 
     <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-dark: #3730a3;
-            --green: #047857;
-            --text: #172033;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --surface: #ffffff;
-            --background: #f5f7fb;
-        }
+:root {
+  --primary: #ef735f;
+  --primary-dark: #e0614d;
+  --primary-tint: #fff1ee;
+  --primary-border: #fbded8;
+  --primary-text: #c95443;
+  --dark: #1f2a2e;
+  --dark-hover: #121a1d;
+  --text: #1f2a2e;
+  --text-soft: #4a585b;
+  --muted: #7d8a8d;
+  --border: #eee9e2;
+  --field-border: #e4e8e2;
+  --surface: #ffffff;
+  --background: #f7f4ef;
+  --soft: #f5f7f3;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+main {
+  width: min(880px, calc(100% - 32px));
+  margin: 24px auto 56px;
+}
 
-        * {
-            box-sizing: border-box;
-        }
+/* ---------- Panels ---------- */
+.panel {
+  margin-bottom: 14px;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 8px 30px rgba(31, 42, 46, .05);
+}
+.intro {
+  padding: 24px 26px;
+  background: linear-gradient(135deg, #ffffff 0%, #fff7f4 100%);
+}
+h1, h2, h3 { line-height: 1.25; letter-spacing: -.3px; }
+h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 34px); font-weight: 800; }
+h2 { margin: 0; font-size: 16px; font-weight: 700; }
+h3 { margin: 18px 0 6px; font-size: 14px; }
+p { margin: 6px 0 10px; }
+.intro p, .hint, .muted { color: var(--muted); }
+.intro p { max-width: 700px; margin: 4px 0; }
+.hint { font-size: 12px; }
+.messages { margin-bottom: 14px; }
+.message {
+  margin: 0 0 6px;
+  padding: 11px 16px;
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--text-soft);
+}
 
-        body {
-            margin: 0;
-            background: var(--background);
-            color: var(--text);
-            font-family: Arial, Helvetica, sans-serif;
-            line-height: 1.6;
-        }
+/* ---------- Collapsible panels ---------- */
+details.panel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+details.panel > summary::-webkit-details-marker { display: none; }
+.summary-text { display: block; }
+.summary-text small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+details.panel > summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--primary);
+  border-bottom: 2px solid var(--primary);
+  transform: rotate(45deg);
+  transition: transform .2s;
+}
+details.panel[open] > summary::after { transform: rotate(-135deg); }
+details.panel[open] > summary {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+details.panel > summary:hover h2 { color: var(--primary); }
+details.panel > summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
 
-        main {
-            width: min(1000px, 92vw);
-            margin: 32px auto 60px;
-        }
+/* ---------- Topic chips ---------- */
+.topic-list {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 8px 0; padding: 0; list-style: none;
+}
+.topic-list li {
+  padding: 5px 12px;
+  border: 1px solid var(--primary-border);
+  border-radius: 999px;
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font-size: 12px; font-weight: 600;
+}
 
-        .panel {
-            margin-bottom: 20px;
-            padding: 24px;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            background: var(--surface);
-            box-shadow: 0 8px 24px rgba(28, 44, 75, 0.05);
-        }
+/* ---------- Resume form ---------- */
+.resume-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+}
+.resume-form p { margin: 0; }
+.resume-form p:has(textarea) { grid-column: 1 / -1; }
+.resume-form .errorlist { grid-column: 1 / -1; }
+.resume-form label {
+  display: block; margin-bottom: 4px;
+  color: var(--text-soft); font-size: 12px; font-weight: 700;
+}
+/* red asterisk on required fields */
+.resume-form p:has(:required) label::after {
+  content: " *";
+  color: #b42318;
+}
+.resume-form input:not([type="checkbox"]),
+.resume-form textarea, .resume-form select {
+  display: block; width: 100%; padding: 10px 13px;
+  border: 1px solid var(--field-border); border-radius: 12px;
+  background: var(--soft); color: var(--text); font: inherit;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.resume-form input:hover, .resume-form textarea:hover,
+.resume-form select:hover { border-color: #d3d9d0; }
+.resume-form input:focus, .resume-form textarea:focus,
+.resume-form select:focus {
+  outline: none; border-color: var(--primary); background: #fff;
+  box-shadow: 0 0 0 3px rgba(239, 115, 95, .15);
+}
+.resume-form select { cursor: pointer; }
+/* boxes start short and grow as you type (where supported) */
+.resume-form textarea {
+  min-height: 72px;
+  max-height: 260px;
+  resize: vertical;
+  field-sizing: content;
+}
+.resume-form input::placeholder,
+.resume-form textarea::placeholder { color: #a3adb0; }
+.helptext { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.errorlist { margin: 4px 0; padding-left: 18px; color: #b42318; font-size: 12px; }
 
-        h1,
-        h2,
-        h3 {
-            line-height: 1.25;
-        }
+/* save button stays reachable while filling a long form */
+.form-actions {
+  grid-column: 1 / -1;
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px -24px -20px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 20px 20px;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(6px);
+}
 
-        h1 {
-            margin: 0 0 10px;
-            font-size: clamp(28px, 4vw, 38px);
-        }
+/* ---------- Buttons ---------- */
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 12px 20px; border: 0; border-radius: 12px;
+  background: var(--primary); color: #fff; font: inherit;
+  font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: background .2s, transform .2s, opacity .2s;
+}
+button:hover, .button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+button:focus-visible, .button:focus-visible {
+  outline: 2px solid var(--dark);
+  outline-offset: 2px;
+}
+.button-green { background: var(--dark); }
+.button-green:hover { background: var(--dark-hover); }
 
-        h2 {
-            margin: 0 0 14px;
-            font-size: 21px;
-        }
+/* ---------- AI analysis ---------- */
+.consent-box {
+  display: flex; align-items: flex-start; gap: 10px; margin: 12px 0;
+  padding: 12px 14px; border-radius: 12px; background: var(--soft);
+}
+.consent-box input { width: auto; margin-top: 4px; accent-color: var(--primary); }
+.consent-box label { font-size: 12px; font-weight: 500; cursor: pointer; }
+/* button looks inactive until consent is ticked */
+.consent-box:has(input:not(:checked)) + button { opacity: .55; }
+.analysis-score {
+  display: inline-block; margin: 2px 0 8px; padding: 5px 12px;
+  border-radius: 999px; background: var(--primary-tint); color: var(--primary-text);
+  font-size: 12px; font-weight: 700;
+}
+.analysis-list { margin: 0 0 8px; padding-left: 20px; }
+.analysis-list li { margin-bottom: 4px; color: var(--text-soft); }
+hr { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
 
-        h3 {
-            margin: 22px 0 8px;
-            font-size: 16px;
-        }
+/* ---------- Completeness score ---------- */
+.score-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.score { margin: 0; color: var(--primary); font-size: 32px; font-weight: 800; }
+.meter {
+  height: 8px;
+  margin: 4px 0 14px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
 
-        p {
-            margin: 8px 0 14px;
-        }
-
-        .intro p,
-        .hint,
-        .muted {
-            color: var(--muted);
-        }
-
-        .hint {
-            font-size: 14px;
-        }
-
-        .messages {
-            margin-bottom: 18px;
-        }
-
-        .message {
-            padding: 12px 16px;
-            border: 1px solid #bfdbfe;
-            border-radius: 10px;
-            background: #eff6ff;
-            color: #1e40af;
-        }
-
-        .topic-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 12px 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .topic-list li {
-            padding: 6px 11px;
-            border: 1px solid #c7d2fe;
-            border-radius: 999px;
-            background: #eef2ff;
-            color: #3730a3;
-            font-size: 13px;
-        }
-
-        /* Django's form.as_p output */
-        .resume-form p {
-            margin: 0 0 16px;
-        }
-
-        .resume-form label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 700;
-        }
-
-        .resume-form input:not([type="checkbox"]),
-        .resume-form textarea,
-        .resume-form select {
-            display: block;
-            width: 100%;
-            padding: 11px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 9px;
-            background: #fff;
-            color: var(--text);
-            font: inherit;
-        }
-
-        .resume-form input:focus,
-        .resume-form textarea:focus,
-        .resume-form select:focus {
-            outline: 3px solid rgba(79, 70, 229, 0.15);
-            border-color: var(--primary);
-        }
-
-        .resume-form textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        .helptext {
-            display: block;
-            margin-top: 5px;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .errorlist {
-            margin: 6px 0;
-            padding-left: 20px;
-            color: #b42318;
-        }
-
-        button,
-        .button {
-            display: inline-block;
-            padding: 11px 16px;
-            border: 0;
-            border-radius: 9px;
-            background: var(--primary);
-            color: white;
-            font: inherit;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        button:hover,
-        .button:hover {
-            background: var(--primary-dark);
-        }
-
-        .button-green {
-            background: var(--green);
-        }
-
-        .button-green:hover {
-            background: #065f46;
-        }
-
-        .consent-box {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            margin: 18px 0;
-        }
-
-        .consent-box input {
-            width: auto;
-            margin-top: 5px;
-        }
-
-        .consent-box label {
-            font-weight: 400;
-        }
-
-        .score-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .score {
-            margin: 0;
-            color: var(--primary);
-            font-size: 40px;
-            font-weight: 800;
-        }
-
-        .analysis-score {
-            display: inline-block;
-            margin: 4px 0 12px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: #eef2ff;
-            color: var(--primary-dark);
-            font-weight: 700;
-        }
-
-        .analysis-list {
-            padding-left: 22px;
-        }
-
-        .analysis-list li {
-            margin-bottom: 6px;
-        }
-
-        @media (max-width: 600px) {
-            main {
-                width: min(100% - 24px, 1000px);
-                margin-top: 18px;
-            }
-
-            .panel {
-                padding: 18px;
-                border-radius: 12px;
-            }
-
-            .score {
-                font-size: 34px;
-            }
-        }
+@media (max-width: 700px) {
+  main { width: calc(100% - 24px); margin-top: 14px; }
+  .panel { padding: 16px; border-radius: 16px; }
+  .intro { padding: 18px 16px; }
+  .resume-form { grid-template-columns: 1fr; }
+  .form-actions { margin: 4px -16px -16px; padding: 12px 16px; border-radius: 0 0 16px 16px; }
+  .score { font-size: 28px; }
+  button, .button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
     </style>
 </head>
 
 <body>
+
     {% include "shared/navbar.html" %}
 
     <main>
         <section class="panel intro">
             <h1>Build your resume</h1>
             <p>
-                Add your education, skills, experience, projects, and target
-                role. Topics you practise in the app can also appear in the
-                skills section of your PDF.
+                Add your education, skills, experience, projects, and
+                target role. Topics you practise in the app can also appear
+                in the skills section of your PDF.
             </p>
             <p class="hint">
                 For education, experience, projects, and certifications,
-                enter one item per line.
+                enter one item per line. Fields marked * are required.
             </p>
         </section>
 
@@ -275,8 +278,13 @@
             </div>
         {% endif %}
 
-        <section class="panel">
-            <h2>Topics you have practised</h2>
+        <details class="panel" open>
+            <summary>
+                <span class="summary-text">
+                    <h2>Topics you have practised</h2>
+                    <small>Added to your resume automatically</small>
+                </span>
+            </summary>
 
             {% if practiced_topics %}
                 <ul class="topic-list">
@@ -294,23 +302,37 @@
                     flashcard to start adding practised topics.
                 </p>
             {% endif %}
-        </section>
+        </details>
 
-        <section class="panel">
-            <h2>Your resume details</h2>
+        <details class="panel" open>
+            <summary>
+                <span class="summary-text">
+                    <h2>Your resume details</h2>
+                    <small>Fill in what you can, then save to get your score</small>
+                </span>
+            </summary>
 
             <form method="post" class="resume-form">
                 {% csrf_token %}
                 {{ form.as_p }}
-                <button type="submit">
-                    Save details and rate completeness
-                </button>
+                <div class="form-actions">
+                    <button type="submit">
+                        Save details and rate completeness
+                    </button>
+                    <span class="hint">You can come back and edit any time.</span>
+                </div>
             </form>
-        </section>
+        </details>
 
         {% if profile.pk %}
-            <section class="panel">
-                <h2>AI role-fit analysis</h2>
+            <details class="panel" {% if profile.role_analysis_at %}open{% endif %}>
+                <summary>
+                    <span class="summary-text">
+                        <h2>AI role-fit analysis</h2>
+                        <small>Optional feedback on how well you match your target role</small>
+                    </span>
+                </summary>
+
                 <p class="muted">
                     If you agree, Gemini will review your target role, job
                     description, education, skills, experience, projects, and
@@ -344,7 +366,7 @@
                 </form>
 
                 {% if profile.role_analysis_at %}
-                    <hr style="border: 0; border-top: 1px solid var(--border); margin: 24px 0;">
+                    <hr>
 
                     <h3>{{ profile.role_fit_label }}</h3>
                     <p class="analysis-score">
@@ -379,12 +401,17 @@
                         {% endfor %}
                     </ul>
                 {% endif %}
-            </section>
+            </details>
         {% endif %}
 
         {% if profile.rated_at %}
-            <section class="panel">
-                <h2>Resume completeness</h2>
+            <details class="panel" open>
+                <summary>
+                    <span class="summary-text">
+                        <h2>Resume completeness</h2>
+                        <small>Your score, suggestions and PDF download</small>
+                    </span>
+                </summary>
 
                 <div class="score-row">
                     <p class="score">{{ profile.resume_score }}/100</p>
@@ -393,6 +420,15 @@
                         completed. It does not predict hiring or job
                         suitability.
                     </p>
+                </div>
+                <div
+                    class="meter"
+                    role="progressbar"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="{{ profile.resume_score }}"
+                >
+                  
                 </div>
 
                 {% if profile.score_feedback %}
@@ -425,7 +461,7 @@
                 >
                     Download resume as PDF
                 </a>
-            </section>
+            </details>
         {% endif %}
     </main>
 </body>
